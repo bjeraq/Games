@@ -1,0 +1,12 @@
+{
+  "appId": "com.bjeraq.ayah",
+  "appName": "أكمل الآية",
+  "webDir": "www",
+  "backgroundColor": "#0f4a43",
+  "ios": { "contentInset": "never", "backgroundColor": "#0f4a43" },
+  "android": { "backgroundColor": "#0f4a43" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#0f4a43", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0f4a43", "overlaysWebView": true }
+  }
+}
