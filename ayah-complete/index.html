@@ -178,7 +178,7 @@ h2{font:600 18px/1.3 "Reem Kufi",sans-serif;margin:8px 0 0;color:var(--gold)}
   </div>
   <div class="opts" id="opts"></div>
   <div class="msg" id="msg"></div>
-  <div class="tools"><button class="ghost" id="hint">تلميح (−٥)</button></div>
+  <div class="tools"><button class="ghost" id="hint">تلميح (نصف الدرجة)</button></div>
   <button class="cta" id="next" disabled>تابع ←</button>
 </section>
 <section id="journey">
@@ -209,8 +209,8 @@ h2{font:600 18px/1.3 "Reem Kufi",sans-serif;margin:8px 0 0;color:var(--gold)}
   <h2 id="revTitle">راجع هذه الآيات</h2>
   <div class="review" id="review"></div>
   <div class="seg">
-    <button class="ghost" id="again">العب مرة ثانية</button>
-    <button class="ghost" id="home2">اختر سورة أخرى</button>
+    <button class="ghost" id="again">أكمل ←</button>
+    <button class="ghost" id="home2">→ رجوع</button>
   </div>
 </section>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box"><div id="mIcon"></div><h3 id="mTitle"></h3><p id="mText"></p><button class="cta" id="mOk">الحمد لله ←</button></div></div>
@@ -249,15 +249,18 @@ function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const lastMark=w=>{const m=w.replace(WAQF,'').match(/[\u064B-\u0652\u08F0-\u08F2]/g);return m?m.at(-1):''};
 /* similar real Quran words; with ctx (hard), favour words that really follow/precede the neighbours somewhere in the Quran */
+/* same word with a different small prefix (و ف ل ب ك), e.g. وَفِي / فَفِي / لَفِي */
+const PRE=/^[وفلبك]/;
+const isVariant=(A,C)=>{const a=A.replace(PRE,''),c=C.replace(PRE,'');return a.length>=2&&(a===C||c===A||(a===c&&A!==C))};
+const PART=new Set(['في','من','علي','الي','عن','لا','ما','لم','لن','ان','او','ثم','قد','بل','اذا','اذ','لو','ام','الا','هل','كلا','لما','حتي','انما','لكن','ولا','فلا','وما','فما','ومن','فمن']);
 function plausible(ans,n,ctx){
   const A=strip(ans),am=lastMark(ans),al=A.startsWith('ال'),out=[];
   const nx=ctx&&ctx.prev?NEXT.get(ctx.prev):null,pv=ctx&&ctx.next?PREV.get(ctx.next):null;
   for(const C of FORMLIST){
     if(C===A)continue;const d=Math.abs(C.length-A.length);if(d>2)continue;
-    if(C.endsWith(A)||A.endsWith(C))continue;
     const L=lev(A,C);if(L>4)continue;
     const f=FORMS.get(C);
-    let s=(5-L)*1.6+(d===0?2:d===1?1:0)+(C.slice(-2)===A.slice(-2)?2.5:C.at(-1)===A.at(-1)?1:0)+(C[0]===A[0]?1:0)+((C.startsWith('ال'))===al?1:-2)+(lastMark(f.w)===am?1.5:0);
+    let s=(isVariant(A,C)?6:0)+(PART.has(A)&&PART.has(C)?6:0)+(5-L)*1.6+(d===0?2:d===1?1:0)+(C.slice(-2)===A.slice(-2)?2.5:C.at(-1)===A.at(-1)?1:0)+(C[0]===A[0]?1:0)+((C.startsWith('ال'))===al?1:-2)+(lastMark(f.w)===am?1.5:0);
     if(ctx){if(nx&&nx.has(C))s+=4;if(pv&&pv.has(C))s+=3;
       const t=ctx.words.slice();t[ctx.idx]=C;if(VERSES.has(t.join(' ')))continue}
     out.push([s+Math.random()*.6,f.w]);
@@ -314,7 +317,7 @@ const ctxText=(w,a,b,fill)=>{const pre=a>0?(a>4?'… ':'')+w.slice(Math.max(0,a-
 function genComplete(s,vi,level){
   const w=words(s.v[vi]);if(w.length<3)return null;
   let idx;
-  if(level==='mid'){const ok=w.map((x,i)=>i).filter(i=>strip(w[i]).length>=3);if(!ok.length)return null;idx=pick(ok)}
+  if(level==='mid'){const ok=w.map((x,i)=>i).filter(i=>strip(w[i]).length>=2);if(!ok.length)return null;idx=pick(ok)}
   else idx=w.length-1;
   const ans=w[idx],key=strip(ans);
   let dis=[];
@@ -384,7 +387,7 @@ function build(n){
 
 /* ---------- round ---------- */
 function start(){
-  const mode=st.mode,qs=build(10);
+  const mode=st.mode,qs=build(mode==='duel'?10:5);
   if(!qs.length){$('best').textContent='ما فيه أسئلة كافية لهذا الاختيار في هذا الوضع، اختر سورة ثانية.';return}
   round={mode,qs,i:0,score:0,streak:0,best:0,res:[],hint:false,p:[0,0]};
   $('turn').classList.toggle('hidden',mode!=='duel');
@@ -438,7 +441,7 @@ $('opts').onclick=e=>{
 function answer(ok){
   const r=round,q=r.qs[r.i];r.done=true;r.res[r.i]=ok;
   if(ok){r.streak++;r.best=Math.max(r.best,r.streak);
-    const pts=r.hint?5:10;
+    const pts=r.mode==='duel'?(r.hint?5:10):(r.hint?10:20);
     if(r.mode==='duel')r.p[r.i%2]+=pts;else r.score+=pts;
     $('msg').textContent=r.streak>2&&r.mode!=='duel'?`ممتاز! سلسلة ${AR(r.streak)} · +${AR(pts)}`:`أحسنت · +${AR(pts)}`;tone(true)}
   else{r.streak=0;$('msg').textContent=q.type==='order'?'هذا الترتيب الصحيح':'الإجابة الصحيحة باللون الأخضر';tone(false)}
@@ -454,12 +457,12 @@ $('hint').onclick=()=>{const r=round;if(r.done||r.hint)return;const q=r.qs[r.i];
 $('next').onclick=()=>{const r=round;if(r.mode==='journey'&&r.hearts<=0)return finish();r.i++;if(r.i<r.qs.length)ask();else finish()};
 function finish(){
   if(round.mode==='journey')return journeyFinish();
-  $('awards').innerHTML='';$('again').textContent='العب مرة ثانية';$('home2').textContent='اختر سورة أخرى';
+  $('awards').innerHTML='';$('again').textContent='أكمل ←';$('home2').textContent='→ رجوع';
   const r=round,n=r.qs.length,right=r.res.filter(Boolean).length,ratio=right/n;
   let title,big,sum;
   if(r.mode==='duel'){const [a,b]=r.p;title=a===b?'تعادل!':`فاز اللاعب ${AR(a>b?1:2)}`;big=`${AR(a)} : ${AR(b)}`;sum='نقاط اللاعب ١ مقابل اللاعب ٢';$('stars').textContent=a===b?'':'🏆'}
   else{
-    title=ratio>=.9?'ما شاء الله!':ratio>=.6?'أحسنت!':'واصل المراجعة';r.score=Math.round(r.score*10/n);big=`${AR(r.score)} / ١٠٠`;sum=`${AR(right)} من ${AR(n)} إجابات صحيحة · أطول سلسلة ${AR(r.best)}`;
+    title=ratio>=.9?'ما شاء الله!':ratio>=.6?'أحسنت!':'واصل المراجعة';r.score=Math.round(r.score*5/n);big=`${AR(r.score)} / ١٠٠`;sum=`${AR(right)} من ${AR(n)} إجابات صحيحة · أطول سلسلة ${AR(r.best)}`;
     $('stars').textContent='★'.repeat(ratio>=.9?3:ratio>=.6?2:ratio>0?1:0).padEnd(3,'☆');
     const bests=store.get('ayah-best2',{}),k=bestKey();if(!(bests[k]>=r.score)){bests[k]=r.score;store.set('ayah-best2',bests)}
   }
@@ -610,7 +613,7 @@ function journeyFinish(){
   $('review').innerHTML=wr.map(q=>`<div class="hero"><div class="ref">سورة ${esc(q.s.name)} · الآية ${AR(q.vi+1)}</div><div class="q">${q.review}</div></div>`).join('');
   const nextSt=passed&&r.which!=='test'&&+r.which+1<stations(r.j).length;
   $('again').textContent=passed?(nextSt?'المحطة التالية ←':'رجوع للرحلة'):'حاول مرة ثانية';
-  $('home2').textContent='خريطة الرحلة';
+  $('home2').textContent='→ رجوع';
   r.after=passed?(nextSt?'next':'map'):'retry';
   show('end');tone(passed,true);
   if(awards.length)celebrate(awards,0);
