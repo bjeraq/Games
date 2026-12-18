@@ -1,0 +1,27 @@
+{
+  "name": "ayah-store-app",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "sync": "node scripts/sync-web.mjs && npx cap sync",
+    "assets": "npx capacitor-assets generate --iconBackgroundColor \"#0f4a43\" --splashBackgroundColor \"#0f4a43\" --iconBackgroundColorDark \"#0a2622\" --splashBackgroundColorDark \"#0a2622\"",
+    "ios": "npm run sync && npx cap open ios",
+    "android": "npm run sync && npx cap open android"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@fontsource/amiri-quran": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/reem-kufi": "^5.3.1"
+  },
+  "private": true
+}

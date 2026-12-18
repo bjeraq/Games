@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">أكمل الآية</string>
+    <string name="title_activity_main">أكمل الآية</string>
+    <string name="package_name">com.bjeraq.ayah</string>
+    <string name="custom_url_scheme">com.bjeraq.ayah</string>
+</resources>
