@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أكمل الآية</title>
-<meta name="claude:search" content="لعبة لحفظ ومراجعة آيات القرآن الكريم بأجزائه الثلاثين: تظهر الآية وكلمة منها مخفية، ويختار اللاعب الكلمة الصحيحة من ثلاثة خيارات. فيها اختيار الجزء والسورة، ومستويان سهل وصعب، ورحلة حفظ بمحطات وميداليات وكؤوس ودروع ورتب، وأوضاع رتّب الآية والآية التالية ومن أي سورة وتحدّي ثنائي، ونتيجة من ١٠٠ وشاشة مراجعة للأخطاء. تصميم بلون أخضر زمردي داكن مع ذهبي وبطاقات عاجية بخط المصحف. A Quran verse completion quiz game for memorizing all 30 juz.">
+<meta name="claude:search" content="لعبة لحفظ ومراجعة آيات القرآن الكريم بأجزائه الثلاثين: تظهر الآية وكلمة منها مخفية، ويختار اللاعب الكلمة الصحيحة من ثلاثة خيارات. فيها اختيار الجزء والسورة، ومستويان سهل وصعب، ورحلة حفظ بمحطات وميداليات وكؤوس ودروع ورتب، وأوضاع رتّب الآية والآية التالية ومن أي سورة وتحدّي ثنائي، ونتيجة من ٥ وشاشة مراجعة للأخطاء. تصميم بلون أخضر زمردي داكن مع ذهبي وبطاقات عاجية بخط المصحف. A Quran verse completion quiz game for memorizing all 30 juz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
@@ -178,7 +178,7 @@ h2{font:600 18px/1.3 "Reem Kufi",sans-serif;margin:8px 0 0;color:var(--gold)}
   </div>
   <div class="opts" id="opts"></div>
   <div class="msg" id="msg"></div>
-  <div class="tools"><button class="ghost" id="hint">تلميح (نصف الدرجة)</button></div>
+  <div class="tools"><button class="ghost" id="hint">تلميح</button></div>
   <button class="cta" id="next" disabled>تابع ←</button>
 </section>
 <section id="journey">
@@ -302,8 +302,8 @@ function drawHome(){
   $('surahs').classList.toggle('hidden',!m.sur);$('surahH').classList.toggle('hidden',!m.sur);$('surahNote').classList.toggle('hidden',!!m.sur);
   $('levels').classList.toggle('hidden',!m.lvl);$('levelH').classList.toggle('hidden',!m.lvl);
   for(const b of $('levels').children)b.classList.toggle('sel',b.dataset.l===st.level);
-  const best=st.mode==='duel'?null:store.get('ayah-best2',{})[bestKey()];
-  $('best').textContent=best!=null?`أفضل نتيجة لك هنا: ${AR(best)} من ١٠٠`:'';
+  const best=st.mode==='duel'?null:store.get('ayah-best3',{})[bestKey()];
+  $('best').textContent=best!=null?`أفضل نتيجة لك هنا: ${AR(best)} من ٥`:'';
 }
 const bestKey=()=>{/* v2: scores out of 100 */const m=M(st.mode),where=(m.sur&&st.surah)?st.surah:'j'+st.juz;return st.mode+'-'+where+(m.lvl?'-'+st.level:'')};
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=b.dataset.m;drawHome();save()};
@@ -441,9 +441,9 @@ $('opts').onclick=e=>{
 function answer(ok){
   const r=round,q=r.qs[r.i];r.done=true;r.res[r.i]=ok;
   if(ok){r.streak++;r.best=Math.max(r.best,r.streak);
-    const pts=r.mode==='duel'?(r.hint?5:10):(r.hint?10:20);
+    const pts=1;
     if(r.mode==='duel')r.p[r.i%2]+=pts;else r.score+=pts;
-    $('msg').textContent=r.streak>2&&r.mode!=='duel'?`ممتاز! سلسلة ${AR(r.streak)} · +${AR(pts)}`:`أحسنت · +${AR(pts)}`;tone(true)}
+    $('msg').textContent=r.streak>2&&r.mode!=='duel'?`ممتاز! ${AR(r.streak)} صح ورا بعض`:'أحسنت ✓';tone(true)}
   else{r.streak=0;$('msg').textContent=q.type==='order'?'هذا الترتيب الصحيح':'الإجابة الصحيحة باللون الأخضر';tone(false)}
   if(r.mode==='journey')journeyAnswer(ok);
   $('card').classList.remove('pop');void $('card').offsetWidth;if(ok)$('card').classList.add('pop');
@@ -462,9 +462,9 @@ function finish(){
   let title,big,sum;
   if(r.mode==='duel'){const [a,b]=r.p;title=a===b?'تعادل!':`فاز اللاعب ${AR(a>b?1:2)}`;big=`${AR(a)} : ${AR(b)}`;sum='نقاط اللاعب ١ مقابل اللاعب ٢';$('stars').textContent=a===b?'':'🏆'}
   else{
-    title=ratio>=.9?'ما شاء الله!':ratio>=.6?'أحسنت!':'واصل المراجعة';r.score=Math.round(r.score*5/n);big=`${AR(r.score)} / ١٠٠`;sum=`${AR(right)} من ${AR(n)} إجابات صحيحة · أطول سلسلة ${AR(r.best)}`;
+    title=ratio>=.9?'ما شاء الله!':ratio>=.6?'أحسنت!':'واصل المراجعة';big=`${AR(r.score)} / ${AR(n)}`;sum=r.best>1?`أطول سلسلة ${AR(r.best)} إجابات متتالية`:'';
     $('stars').textContent='★'.repeat(ratio>=.9?3:ratio>=.6?2:ratio>0?1:0).padEnd(3,'☆');
-    const bests=store.get('ayah-best2',{}),k=bestKey();if(!(bests[k]>=r.score)){bests[k]=r.score;store.set('ayah-best2',bests)}
+    const bests=store.get('ayah-best3',{}),k=bestKey();if(!(bests[k]>=r.score)){bests[k]=r.score;store.set('ayah-best3',bests)}
   }
   document.querySelector('#end h1').textContent=title;$('final').textContent=big;$('summary').textContent=sum;
   const wrong=r.qs.filter((_,i)=>r.res[i]===false);
